@@ -1,5 +1,6 @@
 ---
 import BaseHead from "@/components/BaseHead.astro";
+import PrintedTape from "@/components/about/PrintedTape.astro";
 import FloatingMusicPlayer from "@/components/FloatingMusicPlayer.astro";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
@@ -17,6 +18,7 @@ interface Props {
 
 const { title, description, ogImage, header = true } = Astro.props;
 const pageTitle = title ? `${title}｜${SITE_TITLE}` : SITE_TITLE;
+const isAboutPage = Astro.url.pathname.replace(/\/+$/, "") === "/about";
 ---
 
 <html lang="zh-Hant-TW" class="scroll-smooth">
@@ -68,6 +70,7 @@ const pageTitle = title ? `${title}｜${SITE_TITLE}` : SITE_TITLE;
     />
   </head>
   <body>
+    {!isAboutPage && <PrintedTape placement="corner" />}
     {header && <Header transition:persist transition:name="header" />}
     <div transition:animate="fade">
       <slot />
