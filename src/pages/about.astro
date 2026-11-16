@@ -17,6 +17,7 @@ import ExternalLink from "@/components/about/ExternalLink.astro";
 import ExperienceSection from "@/components/about/ExperienceSection.astro";
 import SlidesList from "@/components/about/SlidesList.astro";
 import ProjectsSection from "@/components/about/ProjectsSection.astro";
+import PrintedTape from "@/components/about/PrintedTape.astro";
 import { slides } from "@/data/slides";
 import { experienceItems } from "@/data/experience";
 import { projects } from "@/data/projects";
@@ -56,12 +57,13 @@ import { projects } from "@/data/projects";
           />
         </div>
       </div>
-      <div>
-        <h1 class="text-foreground text-4xl leading-[1.12] font-semibold tracking-tight text-balance sm:text-5xl font-serif">
+      <div class="flex w-full min-w-0 flex-1 items-center gap-4 sm:gap-6">
+        <h1 class="text-foreground shrink-0 font-serif text-4xl leading-[1.12] font-semibold tracking-tight whitespace-nowrap sm:text-5xl">
           {SITE_TITLE} 👋
         </h1>
       </div>
     </header>
+    <PrintedTape />
 
     <div class="typeset typeset-docs [&_a]:text-[#745525] dark:[&_a]:text-[#d0ae7d] [&_h2]:scroll-mt-26 text-justify">
       <p>
