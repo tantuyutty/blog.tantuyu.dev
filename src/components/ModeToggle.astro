@@ -12,7 +12,7 @@ import IconSwap from "@/components/IconSwap.astro";
     data-variant="full-ghost"
     data-size="icon"
     aria-label="切換至淺色模式"
-    class="focus-visible:border-ring focus-visible:ring-ring/50 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-transparent text-sm font-medium whitespace-nowrap transition-all outline-none hover:text-accent-foreground focus-visible:ring-[3px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+    class="focus-visible:border-ring focus-visible:ring-ring/50 hover:text-accent-foreground inline-flex size-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-transparent text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
   >
     <IconSwap themeIcon data-theme-swap>
       <Sun slot="iconA" />
@@ -32,9 +32,7 @@ import IconSwap from "@/components/IconSwap.astro";
     connectedCallback() {
       this.abortController?.abort();
       this.abortController = new AbortController();
-      this.button = this.querySelector<HTMLButtonElement>(
-        "[data-theme-toggle]",
-      );
+      this.button = this.querySelector<HTMLButtonElement>("[data-theme-toggle]");
       this.iconSwap = this.querySelector<HTMLElement>("[data-theme-swap]");
 
       const signal = this.abortController.signal;
@@ -55,10 +53,7 @@ import IconSwap from "@/components/IconSwap.astro";
       const isDark = document.documentElement.classList.contains("dark");
 
       this.iconSwap?.setAttribute("data-state", isDark ? "b" : "a");
-      this.button?.setAttribute(
-        "aria-label",
-        isDark ? "切換至淺色模式" : "切換至深色模式",
-      );
+      this.button?.setAttribute("aria-label", isDark ? "切換至淺色模式" : "切換至深色模式");
     };
   }
 

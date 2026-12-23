@@ -105,9 +105,7 @@ It work for me!
     doc.documentElement.classList[isDark ? "add" : "remove"]("dark");
 
     if (doc === document) {
-      document.dispatchEvent(
-        new CustomEvent("themechange", { detail: { theme } }),
-      );
+      document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
     }
   }
 

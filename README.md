@@ -12,6 +12,7 @@ Features:
 - Static Open Graph images, sitemap, RSS feed, and canonical metadata
 - Persistent light and dark themes
 - Global page and content search with keyboard navigation
+- Shared printed tape in `src/components/about/PrintedTape.astro`: fixed diagonally at the top-left on desktop and full-width below the navbar on mobile, preserving its 80px pattern height and transitioning into its inline About page position via View Transitions (with reduced-motion support)
 
 ## Global search
 

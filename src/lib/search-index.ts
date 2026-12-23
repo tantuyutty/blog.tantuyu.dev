@@ -23,10 +23,7 @@ function makeExcerpt(value: string, maxLength = 160): string | undefined {
 }
 
 export async function getSearchDocuments(): Promise<SearchDocument[]> {
-  const [posts, jottings] = await Promise.all([
-    getCollection("blog"),
-    getCollection("jotting"),
-  ]);
+  const [posts, jottings] = await Promise.all([getCollection("blog"), getCollection("jotting")]);
 
   const postDocuments: SearchDocument[] = posts
     .filter((post) => !post.data.draft || import.meta.env.DEV)
@@ -81,10 +78,5 @@ export async function getSearchDocuments(): Promise<SearchDocument[]> {
     searchText: link.searchText,
   }));
 
-  return [
-    ...searchPages,
-    ...postDocuments,
-    ...jottingDocuments,
-    ...linkDocuments,
-  ];
+  return [...searchPages, ...postDocuments, ...jottingDocuments, ...linkDocuments];
 }

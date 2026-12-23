@@ -50,10 +50,7 @@ const transitionId = post.id.replace(/\//g, "-");
       </p>
     )}
   </div>
-  <div
-    data-slot="item-footer"
-    class="flex basis-full items-center justify-between gap-2"
-  >
+  <div data-slot="item-footer" class="flex basis-full items-center justify-between gap-2">
     {(post.tags.length || post.category) && (
       <div class="flex flex-wrap items-center gap-2">
         {post.category && <Badge variant="category">{post.category}</Badge>}

@@ -24,12 +24,7 @@ const fullSizeUrl = isLocalImage ? (src as ImageMetadata).src : (src as string);
         data-pswp-height={imageHeight}
         class="lightbox-trigger"
       >
-        <ImageComp
-          src={src as ImageMetadata}
-          alt={alt}
-          class="cursor-zoom-in"
-          loading="lazy"
-        />
+        <ImageComp src={src as ImageMetadata} alt={alt} class="cursor-zoom-in" loading="lazy" />
       </a>
       <p class="text-muted-foreground text-center text-xs">{alt}</p>
     </div>

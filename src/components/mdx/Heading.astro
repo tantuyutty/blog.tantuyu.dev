@@ -10,8 +10,7 @@ interface Props {
 const { level, class: className, id, ...props } = Astro.props;
 const Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" = `h${level}`;
 
-const baseStyles =
-  "group scroll-m-28 tracking-tight font-bold text-foreground m-0 py-2";
+const baseStyles = "group scroll-m-28 tracking-tight font-bold text-foreground m-0 py-2";
 
 const levelStyles: Record<number, string> = {
   1: "text-4xl",
@@ -23,16 +22,8 @@ const levelStyles: Record<number, string> = {
 };
 ---
 
-<a
-  href={`#${id}`}
-  class="text-foreground group no-underline"
-  aria-label="Link to this section"
->
-  <Tag
-    id={id}
-    class:list={cn(baseStyles, levelStyles[level], className)}
-    {...props}
-  >
+<a href={`#${id}`} class="text-foreground group no-underline" aria-label="Link to this section">
+  <Tag id={id} class:list={cn(baseStyles, levelStyles[level], className)} {...props}>
     <slot />
   </Tag>
 </a>

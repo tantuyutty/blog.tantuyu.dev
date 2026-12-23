@@ -40,7 +40,15 @@ const videoTitle = "願你愛自己，像我愛你一樣";
     <iframe
       class="aspect-[957/867] w-full border-0"
       title={videoTitle}
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allow="
+        accelerometer;
+        autoplay;
+        clipboard-write;
+        encrypted-media;
+        gyroscope;
+        picture-in-picture;
+        web-share;
+      "
       referrerpolicy="strict-origin-when-cross-origin"
       allowfullscreen
       transition:persist="floating-music-player"
@@ -74,21 +82,15 @@ const videoTitle = "願你愛自己，像我愛你一樣";
       this.iframe = this.querySelector("iframe");
 
       const signal = this.abortController.signal;
-      this.querySelector("[data-music-player-close]")?.addEventListener(
-        "click",
-        this.close,
-        { signal },
-      );
-      this.querySelector("[data-music-player-minimize]")?.addEventListener(
-        "click",
-        this.minimize,
-        { signal },
-      );
-      this.querySelector("[data-music-player-maximize]")?.addEventListener(
-        "click",
-        this.maximize,
-        { signal },
-      );
+      this.querySelector("[data-music-player-close]")?.addEventListener("click", this.close, {
+        signal,
+      });
+      this.querySelector("[data-music-player-minimize]")?.addEventListener("click", this.minimize, {
+        signal,
+      });
+      this.querySelector("[data-music-player-maximize]")?.addEventListener("click", this.maximize, {
+        signal,
+      });
       document.addEventListener("click", this.handleDocumentClick, { signal });
 
       if (this.shouldOpen()) this.open();
@@ -108,10 +110,7 @@ const videoTitle = "願你愛自己，像我愛你一樣";
 
     private handleDocumentClick = (event: MouseEvent) => {
       const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest("[data-music-player-open]")
-      ) {
+      if (target instanceof Element && target.closest("[data-music-player-open]")) {
         this.open();
       }
     };

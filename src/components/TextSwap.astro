@@ -57,9 +57,7 @@ const initialText = state === "a" ? textA : textB;
   }
 
   function getText(element: HTMLElement, state: TextSwapState): string {
-    return state === "a"
-      ? (element.dataset.textA ?? "")
-      : (element.dataset.textB ?? "");
+    return state === "a" ? (element.dataset.textA ?? "") : (element.dataset.textB ?? "");
   }
 
   function initTextSwap() {
@@ -76,10 +74,7 @@ const initialText = state === "a" ? textA : textB;
         if (busy || element.textContent === target) return;
 
         const duration = getTransitionTime(element);
-        if (
-          duration <= 0 ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches
-        ) {
+        if (duration <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
           element.textContent = target;
           element.classList.remove("is-exit", "is-enter-start");
           return;

@@ -64,8 +64,7 @@ const ogImage = heroImage
 const publishedAt = new Date(pubDate).getTime();
 const readTime: number = Math.round(readMinutes);
 const isOutdated =
-  Number.isFinite(publishedAt) &&
-  Date.now() - publishedAt > 180 * 24 * 60 * 60 * 1000;
+  Number.isFinite(publishedAt) && Date.now() - publishedAt > 180 * 24 * 60 * 60 * 1000;
 ---
 
 <Layout title={title} description={description} ogImage={ogImage}>
@@ -75,12 +74,7 @@ const isOutdated =
       <div class="hidden w-[15%] shrink-0 lg:block">
         <div class="sticky top-30 flex justify-end">
           <a href="/blog">
-            <Button
-              client:idle
-              variant="ghost"
-              size="xs"
-              className="text-muted-foreground"
-            >
+            <Button client:idle variant="ghost" size="xs" className="text-muted-foreground">
               <Undo2 />
               文章列表
             </Button>
@@ -184,10 +178,7 @@ const isOutdated =
             <nav class="not-prose mt-4 grid grid-cols-2 gap-4">
               <div>
                 {prevPost && (
-                  <a
-                    href={`/blog/${prevPost.id}`}
-                    class="group flex flex-col gap-1"
-                  >
+                  <a href={`/blog/${prevPost.id}`} class="group flex flex-col gap-1">
                     <span class="text-muted-foreground flex items-center gap-1 text-xs transition-all group-hover:-translate-x-2">
                       <ChevronLeft class="size-3" />
                       上一篇
@@ -200,10 +191,7 @@ const isOutdated =
               </div>
               <div class="text-right">
                 {nextPost && (
-                  <a
-                    href={`/blog/${nextPost.id}`}
-                    class="group flex flex-col items-end gap-1"
-                  >
+                  <a href={`/blog/${nextPost.id}`} class="group flex flex-col items-end gap-1">
                     <span class="text-muted-foreground flex items-center gap-1 text-xs transition-all group-hover:translate-x-2">
                       下一篇
                       <ChevronRight class="size-3" />
@@ -234,11 +222,7 @@ const isOutdated =
         window._tegakiInviewSetup = true;
         document.addEventListener("tegaki:ready", function (e) {
           var container = e.target;
-          if (
-            !(container instanceof HTMLElement) ||
-            !("inview" in container.dataset)
-          )
-            return;
+          if (!(container instanceof HTMLElement) || !("inview" in container.dataset)) return;
           var engine = e.detail && e.detail.engine;
           if (!engine) return;
           var observer = new IntersectionObserver(
@@ -256,28 +240,26 @@ const isOutdated =
     </script>
     <script>
       function setupCopyButtons() {
-        document
-          .querySelectorAll<HTMLButtonElement>(".code-block .copy-btn")
-          .forEach((btn) => {
-            if (btn.dataset.initialized) return;
-            btn.dataset.initialized = "true";
-            let copying = false;
-            btn.addEventListener("click", async () => {
-              if (copying) return;
-              copying = true;
-              const code = btn.closest(".code-block")?.querySelector("code");
-              if (!code) {
-                copying = false;
-                return;
-              }
-              await navigator.clipboard.writeText(code.textContent || "");
-              const swap = btn.querySelector(".t-icon-swap") as HTMLElement;
-              if (swap) swap.dataset.state = "b";
-              await new Promise<void>((r) => setTimeout(r, 2000));
-              if (swap) swap.dataset.state = "a";
+        document.querySelectorAll<HTMLButtonElement>(".code-block .copy-btn").forEach((btn) => {
+          if (btn.dataset.initialized) return;
+          btn.dataset.initialized = "true";
+          let copying = false;
+          btn.addEventListener("click", async () => {
+            if (copying) return;
+            copying = true;
+            const code = btn.closest(".code-block")?.querySelector("code");
+            if (!code) {
               copying = false;
-            });
+              return;
+            }
+            await navigator.clipboard.writeText(code.textContent || "");
+            const swap = btn.querySelector(".t-icon-swap") as HTMLElement;
+            if (swap) swap.dataset.state = "b";
+            await new Promise<void>((r) => setTimeout(r, 2000));
+            if (swap) swap.dataset.state = "a";
+            copying = false;
           });
+        });
       }
 
       setupCopyButtons();

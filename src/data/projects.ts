@@ -19,8 +19,7 @@ export const projects = [
     name: "blog.tantuyu.dev",
     type: "個人網站",
     year: "2025",
-    description:
-      "個人網站，使用 Astro、TypeScript 與 MDX 架設，並使用 Tailwind CSS 進行樣式設計。",
+    description: "個人網站，使用 Astro、TypeScript 與 MDX 架設，並使用 Tailwind CSS 進行樣式設計。",
     technologies: ["Astro", "TypeScript", "MDX", "Tailwind CSS"],
     cover: blogV2Cover,
     repositoryUrl: "https://github.com/tantuyutty/blog-v2",

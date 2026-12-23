@@ -1,9 +1,8 @@
 packages:
   - "."
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - workerd
+allowBuilds:
+  esbuild: true
+  workerd: true
 trustPolicyExclude:
   - chokidar@4.0.3
   - semver@6.3.1

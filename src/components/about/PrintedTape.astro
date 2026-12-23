@@ -7,22 +7,14 @@ const { placement = "inline" } = Astro.props;
 ---
 
 <div
-  class:list={[
-    "about-ribbon",
-    { "about-ribbon--corner": placement === "corner" },
-  ]}
+  class:list={["about-ribbon", { "about-ribbon--corner": placement === "corner" }]}
   aria-hidden="true"
   transition:name="printed-tape"
   transition:animate="initial"
 >
   <svg xmlns="http://www.w3.org/2000/svg" focusable="false">
     <defs>
-      <pattern
-        id="about-tape-print"
-        width="144"
-        height="80"
-        patternUnits="userSpaceOnUse"
-      >
+      <pattern id="about-tape-print" width="144" height="80" patternUnits="userSpaceOnUse">
         <path fill="#eb7028" d="M0 0H144V80H0Z" />
         <path fill="#f2f0e9" d="M0 22H144V58H0Z" />
         <g

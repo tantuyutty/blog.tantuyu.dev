@@ -7,9 +7,7 @@ export function getTheme(): Theme {
 export function setTheme(theme: Theme): void {
   document.documentElement.classList.toggle("dark", theme === "dark");
   localStorage.setItem("theme", theme);
-  document.dispatchEvent(
-    new CustomEvent<{ theme: Theme }>("themechange", { detail: { theme } }),
-  );
+  document.dispatchEvent(new CustomEvent<{ theme: Theme }>("themechange", { detail: { theme } }));
 }
 
 export function toggleTheme(): Theme {

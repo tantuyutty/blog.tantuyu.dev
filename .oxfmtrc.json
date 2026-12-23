@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": true,
+  "jsxSingleQuote": false,
+  "trailingComma": "all",
+  "tabWidth": 2,
+  "sortPackageJson": false,
+  "sortTailwindcss": {},
+  "astro": {},
+  "associations": [
+    {
+      "files": ["*.astro"],
+      "language": "astro"
+    }
+  ],
+  "ignorePatterns": ["pnpm-lock.yaml"]
+}

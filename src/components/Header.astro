@@ -35,13 +35,8 @@ const isBlogPost = /^blog\/.+/.test(pathname);
   >
     <!-- Desktop Logo (Hidden on Mobile) -->
     <a href="/" class="flex shrink-0 items-center gap-3">
-      <Image
-        inferSize
-        src={AvatarImage}
-        alt="Avatar"
-        class="size-10 rounded-full object-cover"
-      />
-      <h2 class="text-[1.25em] font-bold font-serif">{SITE_TITLE}</h2>
+      <Image inferSize src={AvatarImage} alt="Avatar" class="size-10 rounded-full object-cover" />
+      <h2 class="font-serif text-[1.25em] font-bold">{SITE_TITLE}</h2>
     </a>
 
     <!-- Navigation Links (Hidden on Mobile) -->
@@ -58,7 +53,7 @@ const isBlogPost = /^blog\/.+/.test(pathname);
               "relative inline-flex flex-row items-center justify-center gap-1 rounded-full whitespace-nowrap no-underline transition-all",
               "h-fit w-fit px-3 py-2",
               isActive
-                ? "text-foreground after:absolute after:-bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-foreground dark:text-foreground"
+                ? "text-foreground after:bg-foreground dark:text-foreground after:absolute after:-bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full"
                 : "text-foreground/60 md:text-foreground/80 hover:text-foreground",
             ]}
           >
@@ -73,10 +68,7 @@ const isBlogPost = /^blog\/.+/.test(pathname);
       <div class="flex flex-row items-center md:hidden">
         <ModeToggle />
         <Drawer id="settings" title="目錄" description="網站目錄">
-          <span
-            slot="trigger"
-            class="hover:text-foreground/80 p-2 transition-all"
-          >
+          <span slot="trigger" class="hover:text-foreground/80 p-2 transition-all">
             <Menu class="size-5" />
           </span>
 

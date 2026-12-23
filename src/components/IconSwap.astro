@@ -10,12 +10,7 @@ type Props = Omit<HTMLAttributes<"span">, "data-state"> & {
   themeIcon?: boolean;
 };
 
-const {
-  state = "a",
-  themeIcon = false,
-  class: className,
-  ...props
-} = Astro.props;
+const { state = "a", themeIcon = false, class: className, ...props } = Astro.props;
 ---
 
 <span

@@ -1,15 +1,5 @@
 ---
-import {
-  BookOpenText,
-  File,
-  House,
-  Moon,
-  PenTool,
-  Search,
-  Sun,
-  User,
-  X,
-} from "@lucide/astro";
+import { BookOpenText, File, House, Moon, PenTool, Search, Sun, User, X } from "@lucide/astro";
 ---
 
 <global-search>
@@ -18,13 +8,13 @@ import {
     data-search-trigger
     aria-haspopup="dialog"
     aria-expanded="false"
-    class="text-foreground md:text-foreground/80 hover:text-foreground focus-visible:ring-ring/50 inline-flex h-9 items-center gap-2 rounded-full px-2 text-sm transition-colors outline-none focus-visible:ring-3 md:border/50 md:px-2.5"
+    class="text-foreground md:text-foreground/80 hover:text-foreground focus-visible:ring-ring/50 md:border/50 inline-flex h-9 items-center gap-2 rounded-full px-2 text-sm transition-colors outline-none focus-visible:ring-3 md:px-2.5"
   >
     <Search class="size-4" />
     <span class="hidden lg:inline">搜尋</span>
     <kbd
       aria-hidden="true"
-      class="border-border border-b-2 bg-muted text-muted-foreground hidden rounded border px-1.5 py-1 font-sans text-[0.6875rem] leading-none lg:inline"
+      class="border-border bg-muted text-muted-foreground hidden rounded border border-b-2 px-1.5 py-1 font-sans text-[0.6875rem] leading-none lg:inline"
     >
       Ctrl K
     </kbd>
@@ -61,10 +51,7 @@ import {
       </p>
 
       <div class="global-search-input-row">
-        <Search
-          aria-hidden="true"
-          class="text-muted-foreground size-5 shrink-0"
-        />
+        <Search aria-hidden="true" class="text-muted-foreground size-5 shrink-0" />
         <input
           type="search"
           data-search-input
@@ -86,12 +73,7 @@ import {
         </button>
       </div>
 
-      <p
-        class="sr-only"
-        role="status"
-        aria-live="polite"
-        data-search-status
-      ></p>
+      <p class="sr-only" role="status" aria-live="polite" data-search-status></p>
 
       <div class="global-search-scroll-area">
         <div id="global-search-results" role="listbox" aria-label="搜尋結果">
@@ -102,10 +84,7 @@ import {
             aria-labelledby="global-search-actions-label"
             class="global-search-group"
           >
-            <h3
-              id="global-search-actions-label"
-              class="global-search-group-label"
-            >
+            <h3 id="global-search-actions-label" class="global-search-group-label">
               快速動作
             </h3>
             <button
@@ -123,15 +102,10 @@ import {
                 <Moon data-dark-theme-icon class="hidden size-4" />
               </span>
               <span class="global-search-result-content">
-                <span
-                  class="global-search-result-title"
-                  data-theme-action-label
-                >
+                <span class="global-search-result-title" data-theme-action-label>
                   切換主題
                 </span>
-                <span class="global-search-result-description">
-                  使用目前裝置儲存的顯示偏好
-                </span>
+                <span class="global-search-result-description">使用目前裝置儲存的顯示偏好</span>
               </span>
               <span class="global-search-result-kind">動作</span>
             </button>
@@ -166,11 +140,7 @@ import {
 </global-search>
 
 <script>
-  import {
-    normalizeSearchText,
-    prepareSearchDocuments,
-    searchDocuments,
-  } from "@/lib/search";
+  import { normalizeSearchText, prepareSearchDocuments, searchDocuments } from "@/lib/search";
   import { getTheme, toggleTheme } from "@/lib/theme";
   import type {
     PreparedSearchDocument,
@@ -180,9 +150,7 @@ import {
   } from "@/types/search";
 
   const SEARCH_LIMIT = 10;
-  const themeKeywords = normalizeSearchText(
-    "主題 切換 深色 暗色 淺色 亮色 dark light theme",
-  );
+  const themeKeywords = normalizeSearchText("主題 切換 深色 暗色 淺色 亮色 dark light theme");
   const dateFormatter = new Intl.DateTimeFormat("zh-TW", {
     year: "numeric",
     month: "2-digit",
@@ -221,9 +189,7 @@ import {
     private themeLabel: HTMLElement | null = null;
     private lightThemeIcon: HTMLElement | null = null;
     private darkThemeIcon: HTMLElement | null = null;
-    private iconTemplates: Partial<
-      Record<SearchDocumentIcon, HTMLTemplateElement>
-    > = {};
+    private iconTemplates: Partial<Record<SearchDocumentIcon, HTMLTemplateElement>> = {};
     private documentResults: HTMLElement | null = null;
     private loadingMessage: HTMLElement | null = null;
     private emptyMessage: HTMLElement | null = null;
@@ -240,51 +206,24 @@ import {
       this.abortController = new AbortController();
       const { signal } = this.abortController;
 
-      this.dialog = this.querySelector<HTMLDialogElement>(
-        "[data-search-dialog]",
-      );
-      this.trigger = this.querySelector<HTMLButtonElement>(
-        "[data-search-trigger]",
-      );
+      this.dialog = this.querySelector<HTMLDialogElement>("[data-search-dialog]");
+      this.trigger = this.querySelector<HTMLButtonElement>("[data-search-trigger]");
       this.input = this.querySelector<HTMLInputElement>("[data-search-input]");
-      this.closeButton = this.querySelector<HTMLButtonElement>(
-        "[data-search-close]",
-      );
-      this.themeSection = this.querySelector<HTMLElement>(
-        "[data-theme-section]",
-      );
-      this.themeAction = this.querySelector<HTMLButtonElement>(
-        "[data-theme-action]",
-      );
-      this.themeLabel = this.querySelector<HTMLElement>(
-        "[data-theme-action-label]",
-      );
-      this.lightThemeIcon = this.querySelector<HTMLElement>(
-        "[data-light-theme-icon]",
-      );
-      this.darkThemeIcon = this.querySelector<HTMLElement>(
-        "[data-dark-theme-icon]",
-      );
+      this.closeButton = this.querySelector<HTMLButtonElement>("[data-search-close]");
+      this.themeSection = this.querySelector<HTMLElement>("[data-theme-section]");
+      this.themeAction = this.querySelector<HTMLButtonElement>("[data-theme-action]");
+      this.themeLabel = this.querySelector<HTMLElement>("[data-theme-action-label]");
+      this.lightThemeIcon = this.querySelector<HTMLElement>("[data-light-theme-icon]");
+      this.darkThemeIcon = this.querySelector<HTMLElement>("[data-dark-theme-icon]");
       this.iconTemplates = {};
-      for (const template of this.querySelectorAll<HTMLTemplateElement>(
-        "[data-search-icon]",
-      )) {
-        const icon = template.dataset.searchIcon as
-          SearchDocumentIcon | undefined;
+      for (const template of this.querySelectorAll<HTMLTemplateElement>("[data-search-icon]")) {
+        const icon = template.dataset.searchIcon as SearchDocumentIcon | undefined;
         if (icon) this.iconTemplates[icon] = template;
       }
-      this.documentResults = this.querySelector<HTMLElement>(
-        "[data-document-results]",
-      );
-      this.loadingMessage = this.querySelector<HTMLElement>(
-        "[data-search-loading]",
-      );
-      this.emptyMessage = this.querySelector<HTMLElement>(
-        "[data-search-empty]",
-      );
-      this.errorMessage = this.querySelector<HTMLElement>(
-        "[data-search-error]",
-      );
+      this.documentResults = this.querySelector<HTMLElement>("[data-document-results]");
+      this.loadingMessage = this.querySelector<HTMLElement>("[data-search-loading]");
+      this.emptyMessage = this.querySelector<HTMLElement>("[data-search-empty]");
+      this.errorMessage = this.querySelector<HTMLElement>("[data-search-error]");
       this.status = this.querySelector<HTMLElement>("[data-search-status]");
 
       this.trigger?.addEventListener("click", this.open, { signal });
@@ -361,17 +300,11 @@ import {
       const offsetTop = viewport?.offsetTop ?? 0;
 
       this.dialog?.style.setProperty("--search-viewport-height", `${height}px`);
-      this.dialog?.style.setProperty(
-        "--search-viewport-offset-top",
-        `${offsetTop}px`,
-      );
+      this.dialog?.style.setProperty("--search-viewport-offset-top", `${offsetTop}px`);
     };
 
     private onDocumentKeydown = (event: KeyboardEvent) => {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.key.toLowerCase() !== "k"
-      ) {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") {
         return;
       }
       event.preventDefault();
@@ -389,9 +322,7 @@ import {
         this.setActiveIndex((this.activeIndex + 1) % options.length);
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
-        this.setActiveIndex(
-          (this.activeIndex - 1 + options.length) % options.length,
-        );
+        this.setActiveIndex((this.activeIndex - 1 + options.length) % options.length);
       } else if (event.key === "Enter" && this.activeIndex >= 0) {
         event.preventDefault();
         options[this.activeIndex]?.click();
@@ -417,9 +348,7 @@ import {
 
       const query = normalizeSearchText(this.input.value);
       const terms = query.split(" ").filter(Boolean);
-      const showThemeAction = terms.every((term) =>
-        themeKeywords.includes(term),
-      );
+      const showThemeAction = terms.every((term) => themeKeywords.includes(term));
       if (this.themeSection) this.themeSection.hidden = !showThemeAction;
 
       let results: SearchDocument[] = [];
@@ -443,8 +372,7 @@ import {
       }
 
       if (this.status) {
-        this.status.textContent =
-          resultCount > 0 ? `${resultCount} 個結果` : "沒有結果";
+        this.status.textContent = resultCount > 0 ? `${resultCount} 個結果` : "沒有結果";
       }
       this.setActiveIndex(resultCount > 0 ? 0 : -1);
     };
@@ -453,25 +381,18 @@ import {
       const pages = this.documents.filter(({ kind }) => kind === "page");
       const recentPosts = this.documents
         .filter(({ kind }) => kind === "post")
-        .sort((a, b) =>
-          (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""),
-        )
+        .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
         .slice(0, 5);
       const links = this.documents.filter(({ kind }) => kind === "link");
       return [...pages, ...recentPosts, ...links];
     }
 
-    private renderDocumentGroups(
-      documents: SearchDocument[],
-      showRecentLabel: boolean,
-    ) {
+    private renderDocumentGroups(documents: SearchDocument[], showRecentLabel: boolean) {
       if (!this.documentResults) return;
       this.documentResults.replaceChildren();
 
       for (const kind of groupOrder) {
-        const groupedDocuments = documents.filter(
-          (document) => document.kind === kind,
-        );
+        const groupedDocuments = documents.filter((document) => document.kind === kind);
         if (groupedDocuments.length === 0) continue;
 
         const section = document.createElement("section");
@@ -482,8 +403,7 @@ import {
         const labelId = `global-search-${kind}-label`;
         label.id = labelId;
         label.className = "global-search-group-label";
-        label.textContent =
-          showRecentLabel && kind === "post" ? "最近文章" : groupLabels[kind];
+        label.textContent = showRecentLabel && kind === "post" ? "最近文章" : groupLabels[kind];
         section.setAttribute("aria-labelledby", labelId);
         section.append(label);
 
@@ -513,22 +433,14 @@ import {
         ? this.iconTemplates[searchDocument.icon]
         : undefined;
       if (iconTemplate?.content.firstElementChild) {
-        icon = iconTemplate.content.firstElementChild.cloneNode(
-          true,
-        ) as Element;
+        icon = iconTemplate.content.firstElementChild.cloneNode(true) as Element;
       } else if (searchDocument.iconPath) {
-        const brandIcon = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "svg",
-        );
+        const brandIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         brandIcon.setAttribute("viewBox", "0 0 24 24");
         brandIcon.setAttribute("aria-hidden", "true");
         brandIcon.classList.add("global-search-brand-icon");
 
-        const path = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "path",
-        );
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", searchDocument.iconPath);
         brandIcon.append(path);
         icon = brandIcon;
@@ -576,9 +488,9 @@ import {
     }
 
     private getOptions(): HTMLElement[] {
-      return Array.from(
-        this.querySelectorAll<HTMLElement>("[data-search-option]"),
-      ).filter((option) => !option.closest("[hidden]"));
+      return Array.from(this.querySelectorAll<HTMLElement>("[data-search-option]")).filter(
+        (option) => !option.closest("[hidden]"),
+      );
     }
 
     private setActiveIndex(index: number) {
@@ -601,11 +513,7 @@ import {
     }
 
     private setMessage(message: HTMLElement | null) {
-      for (const element of [
-        this.loadingMessage,
-        this.emptyMessage,
-        this.errorMessage,
-      ]) {
+      for (const element of [this.loadingMessage, this.emptyMessage, this.errorMessage]) {
         if (element) element.hidden = element !== message;
       }
     }
@@ -618,9 +526,7 @@ import {
     private syncThemeAction = () => {
       const isDark = getTheme() === "dark";
       if (this.themeLabel) {
-        this.themeLabel.textContent = isDark
-          ? "切換至淺色模式"
-          : "切換至深色模式";
+        this.themeLabel.textContent = isDark ? "切換至淺色模式" : "切換至深色模式";
       }
       this.lightThemeIcon?.classList.toggle("hidden", !isDark);
       this.darkThemeIcon?.classList.toggle("hidden", isDark);

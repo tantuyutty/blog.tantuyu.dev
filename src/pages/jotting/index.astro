@@ -30,17 +30,8 @@ const renderedJottings = await Promise.all(
           const persistName = `jotting-state-${transitionId}`;
           return (
             <>
-              <article
-                data-jotting-card
-                tabindex="0"
-                role="link"
-                class="relative cursor-pointer"
-              >
-                <a
-                  href={`/jotting/${jotting.id}`}
-                  data-jotting-link
-                  class="sr-only"
-                >
+              <article data-jotting-card tabindex="0" role="link" class="relative cursor-pointer">
+                <a href={`/jotting/${jotting.id}`} data-jotting-link class="sr-only">
                   閱讀這則隨筆
                 </a>
                 <div
@@ -50,14 +41,9 @@ const renderedJottings = await Promise.all(
                 >
                   <header class="mb-5 flex flex-row items-center gap-1.5 text-sm">
                     <span class="font-semibold">tantuyu</span>
-                    <span class="text-muted-foreground font-light">
-                      @tantuyu
-                    </span>
+                    <span class="text-muted-foreground font-light">@tantuyu</span>
                     <Dot class="size-2" />
-                    <time
-                      datetime={jotting.data.pubDate}
-                      class="text-muted-foreground font-light"
-                    >
+                    <time datetime={jotting.data.pubDate} class="text-muted-foreground font-light">
                       <RelativeTime dateStr={jotting.data.pubDate} />
                     </time>
                   </header>
@@ -85,54 +71,44 @@ const renderedJottings = await Promise.all(
   import { navigate } from "astro:transitions/client";
 
   function initJottingCardLinks() {
-    document
-      .querySelectorAll<HTMLElement>("[data-jotting-card]")
-      .forEach((card) => {
-        if (card.dataset.initialized) return;
-        card.dataset.initialized = "true";
+    document.querySelectorAll<HTMLElement>("[data-jotting-card]").forEach((card) => {
+      if (card.dataset.initialized) return;
+      card.dataset.initialized = "true";
 
-        const link = card.querySelector<HTMLAnchorElement>(
-          "[data-jotting-link]",
-        );
-        if (!link) return;
+      const link = card.querySelector<HTMLAnchorElement>("[data-jotting-link]");
+      if (!link) return;
 
-        const openJotting = () => {
-          void navigate(link.href, {
-            sourceElement: link,
-            state: { fromJottingIndex: true },
-          });
-        };
-
-        link.addEventListener("click", (event) => {
-          if (
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          )
-            return;
-          event.preventDefault();
-          openJotting();
+      const openJotting = () => {
+        void navigate(link.href, {
+          sourceElement: link,
+          state: { fromJottingIndex: true },
         });
+      };
 
-        card.addEventListener("click", (event) => {
-          const target = event.target;
-          if (
-            target instanceof Element &&
-            target.closest("a, button, input, textarea, select, iframe")
-          )
-            return;
-          if (window.getSelection()?.toString().trim()) return;
-          openJotting();
-        });
-
-        card.addEventListener("keydown", (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          openJotting();
-        });
+      link.addEventListener("click", (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        openJotting();
       });
+
+      card.addEventListener("click", (event) => {
+        const target = event.target;
+        if (
+          target instanceof Element &&
+          target.closest("a, button, input, textarea, select, iframe")
+        )
+          return;
+        if (window.getSelection()?.toString().trim()) return;
+        openJotting();
+      });
+
+      card.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        openJotting();
+      });
+    });
   }
 
   initJottingCardLinks();

@@ -21,12 +21,7 @@ const { post } = Astro.props;
         <div class="flex flex-wrap items-center gap-1.5">
           {post.category && <Badge variant={"default"}>{post.category}</Badge>}
           {post.tags.map((tag) => (
-            <Badge
-              client:load
-              key={tag}
-              variant={"secondary"}
-              className="rounded-xs"
-            >
+            <Badge client:load key={tag} variant={"secondary"} className="rounded-xs">
               {tag}
             </Badge>
           ))}
@@ -40,9 +35,7 @@ const { post } = Astro.props;
       </div>
     </CardTitle>
     <CardContent client:load>
-      <p class="text-muted-foreground line-clamp-2 text-sm">
-        {post.description || post.excerpt}
-      </p>
+      <p class="text-muted-foreground line-clamp-2 text-sm">{post.description || post.excerpt}</p>
       <p class="text-muted-foreground mt-2 shrink-0 font-mono text-sm">
         <RelativeTime dateStr={post.pubDate} />
       </p>

@@ -25,11 +25,7 @@ const persistName = `jotting-state-${transitionId}`;
       返回隨筆
     </a>
     <div class="border-border -mx-4 overflow-hidden sm:rounded-4xl sm:border">
-      <div
-        class="relative p-5"
-        transition:name={transitionName}
-        transition:animate="initial"
-      >
+      <div class="relative p-5" transition:name={transitionName} transition:animate="initial">
         <header class="mb-5 flex flex-row items-center gap-1.5 text-sm">
           <span class="font-semibold">tantuyu</span>
           <span class="text-muted-foreground font-light">@tantuyu</span>
@@ -38,10 +34,7 @@ const persistName = `jotting-state-${transitionId}`;
             <RelativeTime dateStr={pubDate} />
           </time>
         </header>
-        <div
-          class="prose jotting-prose gap-5 font-serif"
-          transition:persist={persistName}
-        >
+        <div class="prose jotting-prose gap-5 font-serif" transition:persist={persistName}>
           <slot />
         </div>
       </div>
@@ -51,9 +44,7 @@ const persistName = `jotting-state-${transitionId}`;
 
 <script>
   function initJottingBackLink() {
-    const link = document.querySelector<HTMLAnchorElement>(
-      "[data-jotting-back]",
-    );
+    const link = document.querySelector<HTMLAnchorElement>("[data-jotting-back]");
     if (!link || link.dataset.initialized) return;
     link.dataset.initialized = "true";
 

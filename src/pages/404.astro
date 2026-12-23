@@ -12,13 +12,10 @@ import Layout from "@/layouts/Layout.astro";
       aria-label="404"
     >
       <span class="t-digit">4</span>
-      <span class="t-digit" style="animation-delay:var(--digit-stagger)">
+      <span class="t-digit" style="animation-delay: var(--digit-stagger)">
         0
       </span>
-      <span
-        class="t-digit"
-        style="animation-delay:calc(var(--digit-stagger)*2)"
-      >
+      <span class="t-digit" style="animation-delay: calc(var(--digit-stagger) * 2)">
         4
       </span>
     </h1>
@@ -49,9 +46,7 @@ import Layout from "@/layouts/Layout.astro";
       .map((ch, i) => {
         const posFromRight = newStr.length - 1 - i;
         const oldCh =
-          posFromRight < oldStr.length
-            ? oldStr[oldStr.length - 1 - posFromRight]
-            : null;
+          posFromRight < oldStr.length ? oldStr[oldStr.length - 1 - posFromRight] : null;
         const changed = ch !== oldCh;
 
         let style = "";

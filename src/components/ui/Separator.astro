@@ -8,12 +8,7 @@ type Props = HTMLAttributes<"div"> & {
   decorative?: boolean;
 };
 
-const {
-  class: className,
-  orientation = "horizontal",
-  decorative = true,
-  ...props
-} = Astro.props;
+const { class: className, orientation = "horizontal", decorative = true, ...props } = Astro.props;
 ---
 
 <div

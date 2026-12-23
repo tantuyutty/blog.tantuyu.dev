@@ -86,10 +86,7 @@ const { text, speed = 180, zhuyinSpeed = 90, class: className } = Astro.props;
   });
 
   function toGraphemes(text: string): string[] {
-    return Array.from(
-      graphemeSegmenter.segment(text),
-      ({ segment }) => segment,
-    );
+    return Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment);
   }
 
   class ZhuyinTyper {
@@ -136,9 +133,7 @@ const { text, speed = 180, zhuyinSpeed = 90, class: className } = Astro.props;
           for (let j = 0; j < zhuyinChars.length; j++) {
             if (this.cancelled) return;
             this.textElement.textContent = result;
-            this.zhuyinElement.textContent = zhuyinChars
-              .slice(0, j + 1)
-              .join("");
+            this.zhuyinElement.textContent = zhuyinChars.slice(0, j + 1).join("");
             await this.sleep(this.randomSpeed(this.zhuyinSpeed));
           }
           result += char;
@@ -174,9 +169,7 @@ const { text, speed = 180, zhuyinSpeed = 90, class: className } = Astro.props;
   }
 
   function initZhuyinTyping() {
-    const elements = document.querySelectorAll<HTMLElement>(
-      "[data-zhuyin-typing]",
-    );
+    const elements = document.querySelectorAll<HTMLElement>("[data-zhuyin-typing]");
     elements.forEach((element) => {
       // Skip if already initialized
       if (element.dataset.typerInit) return;

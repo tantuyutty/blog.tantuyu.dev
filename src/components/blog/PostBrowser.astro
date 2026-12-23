@@ -13,18 +13,10 @@ function getPagePath(page: number) {
 }
 
 function getPageNumbers(page: number, totalPages: number) {
-  if (totalPages <= 5)
-    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  if (totalPages <= 5) return Array.from({ length: totalPages }, (_, index) => index + 1);
   if (page <= 3) return [1, 2, 3, 4, null, totalPages];
   if (page >= totalPages - 2) {
-    return [
-      1,
-      null,
-      totalPages - 3,
-      totalPages - 2,
-      totalPages - 1,
-      totalPages,
-    ];
+    return [1, null, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
   }
   return [1, null, page - 1, page, page + 1, null, totalPages];
 }
@@ -83,10 +75,7 @@ const pageButtonClass =
         {pageNumbers.map((pageNumber) =>
           pageNumber === null ? (
             <li>
-              <span
-                aria-hidden="true"
-                class="flex size-9 items-center justify-center"
-              >
+              <span aria-hidden="true" class="flex size-9 items-center justify-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="24"
@@ -114,9 +103,7 @@ const pageButtonClass =
                 aria-current={pageNumber === page ? "page" : undefined}
                 class:list={[
                   pageButtonClass,
-                  pageNumber === page
-                    ? "border bg-background shadow-xs"
-                    : "cursor-pointer",
+                  pageNumber === page ? "bg-background border shadow-xs" : "cursor-pointer",
                 ]}
               >
                 {pageNumber}
@@ -133,9 +120,7 @@ const pageButtonClass =
             class:list={[
               pageButtonClass,
               "h-9 w-auto gap-1 px-2.5 sm:pr-2.5",
-              page === totalPages
-                ? "pointer-events-none opacity-50"
-                : "cursor-pointer",
+              page === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer",
             ]}
           >
             <span class="hidden sm:block">Next</span>
@@ -175,18 +160,10 @@ const pageButtonClass =
   }
 
   function getPageNumbers(page: number, totalPages: number) {
-    if (totalPages <= 5)
-      return Array.from({ length: totalPages }, (_, index) => index + 1);
+    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, index) => index + 1);
     if (page <= 3) return [1, 2, 3, 4, null, totalPages];
     if (page >= totalPages - 2) {
-      return [
-        1,
-        null,
-        totalPages - 3,
-        totalPages - 2,
-        totalPages - 1,
-        totalPages,
-      ];
+      return [1, null, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
     }
     return [1, null, page - 1, page, page + 1, null, totalPages];
   }
@@ -200,20 +177,14 @@ const pageButtonClass =
     icon.setAttribute("stroke-width", "2");
     icon.setAttribute("stroke-linecap", "round");
     icon.setAttribute("stroke-linejoin", "round");
-    const iconPath = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "path",
-    );
+    const iconPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
     iconPath.setAttribute("d", path);
     icon.append(iconPath);
     return icon;
   }
 
   function createEllipsis() {
-    const ellipsis = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "svg",
-    );
+    const ellipsis = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     ellipsis.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     ellipsis.setAttribute("viewBox", "0 0 24 24");
     ellipsis.setAttribute("fill", "none");
@@ -224,10 +195,7 @@ const pageButtonClass =
     ellipsis.classList.add("size-4");
 
     for (const cx of [5, 12, 19]) {
-      const circle = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "circle",
-      );
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       circle.setAttribute("cx", String(cx));
       circle.setAttribute("cy", "12");
       circle.setAttribute("r", "1");
@@ -244,15 +212,13 @@ const pageButtonClass =
     if (!root) return;
 
     const pageSize = Number(root.dataset.pageSize);
-    const pagination = root.querySelector<HTMLElement>(
-      "[data-post-pagination]",
+    const pagination = root.querySelector<HTMLElement>("[data-post-pagination]");
+    const posts = Array.from(root.querySelectorAll<HTMLElement>("[data-post-item]")).map(
+      (element) => ({
+        element,
+        separator: element.querySelector<HTMLElement>("[data-post-separator]"),
+      }),
     );
-    const posts = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-post-item]"),
-    ).map((element) => ({
-      element,
-      separator: element.querySelector<HTMLElement>("[data-post-separator]"),
-    }));
     const pageCount = Math.max(1, Math.ceil(posts.length / pageSize));
     let page = getPageFromUrl(pageCount);
 
@@ -263,10 +229,7 @@ const pageButtonClass =
       return pageCount;
     }
 
-    function updatePageInUrl(
-      nextPage: number,
-      method: "pushState" | "replaceState",
-    ) {
+    function updatePageInUrl(nextPage: number, method: "pushState" | "replaceState") {
       const url = new URL(window.location.href);
       url.pathname = getPagePath(nextPage);
       url.searchParams.delete("page");
@@ -370,16 +333,13 @@ const pageButtonClass =
     function render() {
       page = Math.min(Math.max(1, page), pageCount);
       const firstIndex = (page - 1) * pageSize;
-      const visiblePosts = new Set(
-        posts.slice(firstIndex, firstIndex + pageSize),
-      );
+      const visiblePosts = new Set(posts.slice(firstIndex, firstIndex + pageSize));
       let visibleIndex = 0;
 
       for (const post of posts) {
         const visible = visiblePosts.has(post);
         post.element.hidden = !visible;
-        if (post.separator)
-          post.separator.hidden = !visible || visibleIndex === 0;
+        if (post.separator) post.separator.hidden = !visible || visibleIndex === 0;
         if (visible) visibleIndex += 1;
       }
 
@@ -393,9 +353,7 @@ const pageButtonClass =
     }
 
     function onPaginationClick(event: MouseEvent) {
-      const link = (event.target as Element).closest<HTMLAnchorElement>(
-        "[data-post-page]",
-      );
+      const link = (event.target as Element).closest<HTMLAnchorElement>("[data-post-page]");
       if (
         !link ||
         event.defaultPrevented ||

@@ -6,16 +6,10 @@ const titleCollator = new Intl.Collator("zh-Hant", {
 });
 
 export function normalizeSearchText(value: string): string {
-  return value
-    .normalize("NFKC")
-    .toLocaleLowerCase("zh-Hant-TW")
-    .replace(/\s+/g, " ")
-    .trim();
+  return value.normalize("NFKC").toLocaleLowerCase("zh-Hant-TW").replace(/\s+/g, " ").trim();
 }
 
-export function prepareSearchDocuments(
-  documents: SearchDocument[],
-): PreparedSearchDocument[] {
+export function prepareSearchDocuments(documents: SearchDocument[]): PreparedSearchDocument[] {
   return documents.map((document) => ({
     document,
     normalizedTitle: normalizeSearchText(document.title),
@@ -52,8 +46,7 @@ export function searchDocuments(
 
       let score = scores.reduce((total, current) => total + current, 0);
       if (document.normalizedTitle === normalizedQuery) score += 80;
-      else if (document.normalizedTitle.startsWith(normalizedQuery))
-        score += 40;
+      else if (document.normalizedTitle.startsWith(normalizedQuery)) score += 40;
       else if (document.normalizedTitle.includes(normalizedQuery)) score += 20;
 
       return { document: document.document, score };

@@ -15,8 +15,7 @@ if (tocHeadings.length === 0) return null;
 <nav class="toc text-sm">
   <ul class="pl-4">
     {tocHeadings.map((heading) => {
-      const indentClass =
-        heading.depth === 3 ? "ml-4" : heading.depth === 4 ? "ml-8" : "";
+      const indentClass = heading.depth === 3 ? "ml-4" : heading.depth === 4 ? "ml-8" : "";
       return (
         <li class={indentClass}>
           <a
@@ -79,9 +78,7 @@ if (tocHeadings.length === 0) return null;
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const id = entry.target.getAttribute("id");
-          const link = document.querySelector(
-            `[data-toc-link][data-target="${id}"]`,
-          );
+          const link = document.querySelector(`[data-toc-link][data-target="${id}"]`);
           if (link) {
             setActiveLink(link);
           }

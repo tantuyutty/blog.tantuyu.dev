@@ -33,9 +33,7 @@ const lastVisibleIndex = pageSize ? firstVisibleIndex + pageSize : posts.length;
   let relativeTimeTimer: number | undefined;
 
   function updateRelativeTimes() {
-    const elements = document.querySelectorAll<HTMLElement>(
-      "[data-post-relative-time]",
-    );
+    const elements = document.querySelectorAll<HTMLElement>("[data-post-relative-time]");
 
     for (const element of elements) {
       const date = element.getAttribute("datetime");

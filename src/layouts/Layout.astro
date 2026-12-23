@@ -26,10 +26,7 @@ const isAboutPage = Astro.url.pathname.replace(/\/+$/, "") === "/about";
     <script is:inline>
       // Get the current theme from localStorage only
       function getTheme() {
-        if (
-          typeof localStorage !== "undefined" &&
-          localStorage.getItem("theme")
-        ) {
+        if (typeof localStorage !== "undefined" && localStorage.getItem("theme")) {
           return localStorage.getItem("theme");
         }
         return "dark";
@@ -43,9 +40,7 @@ const isAboutPage = Astro.url.pathname.replace(/\/+$/, "") === "/about";
 
         // Dispatch custom event (only for current document)
         if (doc === document) {
-          document.dispatchEvent(
-            new CustomEvent("themechange", { detail: { theme } }),
-          );
+          document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
         }
       }
 
@@ -63,11 +58,7 @@ const isAboutPage = Astro.url.pathname.replace(/\/+$/, "") === "/about";
       });
     </script>
     <ClientRouter />
-    <BaseHead
-      title={pageTitle}
-      description={description ?? SITE_DESCRIPTION}
-      image={ogImage}
-    />
+    <BaseHead title={pageTitle} description={description ?? SITE_DESCRIPTION} image={ogImage} />
   </head>
   <body>
     {!isAboutPage && <PrintedTape placement="corner" />}
@@ -76,10 +67,7 @@ const isAboutPage = Astro.url.pathname.replace(/\/+$/, "") === "/about";
       <slot />
     </div>
     <Footer transition:persist transition:name="footer" />
-    <FloatingMusicPlayer
-      transition:persist
-      transition:name="floating-music-player"
-    />
+    <FloatingMusicPlayer transition:persist transition:name="floating-music-player" />
     <div class="hidden md:block">
       <PullCordLamp client:only="react" transition:persist />
     </div>

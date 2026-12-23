@@ -36,8 +36,7 @@ export async function renderOgImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px",
-          background:
-            "linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f1729 100%)",
+          background: "linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0f1729 100%)",
           color: "#fafafa",
           fontFamily: "Geist, NotoTC",
         },
