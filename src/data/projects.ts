@@ -22,7 +22,7 @@ export const projects = [
     description: "個人網站，使用 Astro、TypeScript 與 MDX 架設，並使用 Tailwind CSS 進行樣式設計。",
     technologies: ["Astro", "TypeScript", "MDX", "Tailwind CSS"],
     cover: blogV2Cover,
-    repositoryUrl: "https://github.com/tantuyutty/blog-v2",
+    repositoryUrl: "https://github.com/tantuyutty/blog.tantuyu.dev",
   },
   {
     name: "Logitech G Mouse",
