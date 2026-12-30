@@ -162,15 +162,28 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50 duration-150;
   }
 
   html {
+    scrollbar-color: #5a5a5a transparent;
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
   }
 
   body {
     @apply bg-background text-foreground;
+    --background-noise-opacity: 0.4;
+    --background-noise-fade: color-mix(
+      in oklch,
+      var(--background) calc((1 - var(--background-noise-opacity)) * 100%),
+      transparent
+    );
+    /* Fade the noise without changing the opacity of the page content. */
+    background-image:
+      linear-gradient(var(--background-noise-fade), var(--background-noise-fade)),
+      url("../assets/background-noise.svg");
+    background-blend-mode: normal, overlay;
     font-family: "Geist", "Noto Sans TC", sans-serif;
     margin: 0;
     padding: 0;
@@ -179,6 +192,10 @@
     overflow-wrap: break-word;
     margin-right: 0 !important;
     text-autospace: normal;
+  }
+
+  .dark body {
+    --background-noise-opacity: 0.15;
   }
 
   button:not(:disabled),

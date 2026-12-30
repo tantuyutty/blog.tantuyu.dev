@@ -1,6 +1,7 @@
 ---
+import { ChevronLeft, ChevronRight, Ellipsis } from "@lucide/astro";
 import PostList from "@/components/blog/PostList.astro";
-import { BLOG_PAGE_SIZE } from "@/lib/pagination";
+import { BLOG_PAGE_SIZE, getPagePath, getPaginationItems } from "@/lib/pagination";
 import type { BlogPost } from "@/types/blog";
 
 interface Props {
@@ -8,148 +9,66 @@ interface Props {
   initialPage?: number;
 }
 
-function getPagePath(page: number) {
-  return page === 1 ? "/blog" : `/blog/${page}`;
-}
-
-function getPageNumbers(page: number, totalPages: number) {
-  if (totalPages <= 5) return Array.from({ length: totalPages }, (_, index) => index + 1);
-  if (page <= 3) return [1, 2, 3, 4, null, totalPages];
-  if (page >= totalPages - 2) {
-    return [1, null, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-  }
-  return [1, null, page - 1, page, page + 1, null, totalPages];
-}
-
 const { posts, initialPage = 1 } = Astro.props;
 const totalPages = Math.max(1, Math.ceil(posts.length / BLOG_PAGE_SIZE));
 const page = Math.min(Math.max(1, initialPage), totalPages);
-const pageNumbers = getPageNumbers(page, totalPages);
-const pageButtonClass =
-  "inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 ---
 
-<div
-  class="flex flex-col gap-4"
-  data-post-browser
-  data-page-size={BLOG_PAGE_SIZE}
-  data-initial-page={page}
->
+<div class="flex flex-col gap-4" data-post-browser>
   <PostList posts={posts} initialPage={page} pageSize={BLOG_PAGE_SIZE} />
   {totalPages > 1 && (
-    <nav
-      role="navigation"
-      aria-label="pagination"
-      data-post-pagination
-      class="mx-auto flex w-full justify-center"
-    >
-      <ul class="flex flex-row items-center gap-1">
-        <li>
-          <a
-            href={getPagePath(Math.max(1, page - 1))}
-            data-post-page={Math.max(1, page - 1)}
-            aria-label="Go to previous page"
-            aria-disabled={page === 1 ? "true" : undefined}
-            class:list={[
-              pageButtonClass,
-              "h-9 w-auto gap-1 px-2.5 sm:pl-2.5",
-              page === 1 ? "pointer-events-none opacity-50" : "cursor-pointer",
-            ]}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-            <span class="hidden sm:block">Previous</span>
-          </a>
-        </li>
-        {pageNumbers.map((pageNumber) =>
-          pageNumber === null ? (
-            <li>
+    <nav role="navigation" aria-label="pagination" class="mx-auto flex w-full justify-center">
+      <ul class="flex flex-row items-center gap-1" data-post-pagination>
+        {getPaginationItems(page, totalPages).map((item) => (
+          <li data-pagination-item={item.kind}>
+            {item.kind === "ellipsis" ? (
               <span aria-hidden="true" class="flex size-9 items-center justify-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="size-4"
-                >
-                  <circle cx="12" cy="12" r="1" />
-                  <circle cx="19" cy="12" r="1" />
-                  <circle cx="5" cy="12" r="1" />
-                </svg>
+                <Ellipsis class="size-4" />
                 <span class="sr-only">More pages</span>
               </span>
-            </li>
-          ) : (
-            <li>
+            ) : (
               <a
-                href={getPagePath(pageNumber)}
-                data-post-page={pageNumber}
-                aria-current={pageNumber === page ? "page" : undefined}
+                href={getPagePath(item.page)}
+                data-post-page={item.page}
+                aria-label={
+                  item.kind === "previous"
+                    ? "Go to previous page"
+                    : item.kind === "next"
+                      ? "Go to next page"
+                      : undefined
+                }
+                aria-current={item.current ? "page" : undefined}
+                aria-disabled={item.disabled ? "true" : undefined}
                 class:list={[
-                  pageButtonClass,
-                  pageNumber === page ? "bg-background border shadow-xs" : "cursor-pointer",
+                  "hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-ring/50 inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+                  "aria-[current=page]:bg-background aria-[current=page]:hover:bg-accent not-aria-disabled:not-aria-[current=page]:cursor-pointer aria-disabled:pointer-events-none aria-disabled:opacity-50 aria-[current=page]:border aria-[current=page]:shadow-xs",
+                  item.kind !== "number" && "h-9 w-auto gap-1 px-2.5",
+                  item.kind === "previous" && "sm:pl-2.5",
+                  item.kind === "next" && "sm:pr-2.5",
                 ]}
               >
-                {pageNumber}
+                {item.kind === "previous" ? (
+                  <ChevronLeft />
+                  <span class="hidden sm:block">上一頁</span>
+                ) : item.kind === "next" ? (
+                  <span class="hidden sm:block">下一頁</span>
+                  <ChevronRight />
+                ) : (
+                  item.page
+                )}
               </a>
-            </li>
-          ),
-        )}
-        <li>
-          <a
-            href={getPagePath(Math.min(totalPages, page + 1))}
-            data-post-page={Math.min(totalPages, page + 1)}
-            aria-label="Go to next page"
-            aria-disabled={page === totalPages ? "true" : undefined}
-            class:list={[
-              pageButtonClass,
-              "h-9 w-auto gap-1 px-2.5 sm:pr-2.5",
-              page === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer",
-            ]}
-          >
-            <span class="hidden sm:block">Next</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </a>
-        </li>
+            )}
+          </li>
+        ))}
       </ul>
     </nav>
   )}
 </div>
 
 <script>
-  let cleanupPostBrowser: (() => void) | undefined;
+  import { BLOG_PAGE_SIZE, getPagePath, getPaginationItems } from "@/lib/pagination";
 
-  function getPagePath(page: number) {
-    return page === 1 ? "/blog" : `/blog/${page}`;
-  }
+  let cleanupPostBrowser: (() => void) | undefined;
 
   function getPageFromUrl(totalPages: number) {
     const match = window.location.pathname.match(/^\/blog\/(\d+)\/?$/);
@@ -159,197 +78,53 @@ const pageButtonClass =
     return Math.min(parsedPage, totalPages);
   }
 
-  function getPageNumbers(page: number, totalPages: number) {
-    if (totalPages <= 5) return Array.from({ length: totalPages }, (_, index) => index + 1);
-    if (page <= 3) return [1, 2, 3, 4, null, totalPages];
-    if (page >= totalPages - 2) {
-      return [1, null, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-    }
-    return [1, null, page - 1, page, page + 1, null, totalPages];
-  }
-
-  function createIcon(path: string) {
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icon.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("fill", "none");
-    icon.setAttribute("stroke", "currentColor");
-    icon.setAttribute("stroke-width", "2");
-    icon.setAttribute("stroke-linecap", "round");
-    icon.setAttribute("stroke-linejoin", "round");
-    const iconPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    iconPath.setAttribute("d", path);
-    icon.append(iconPath);
-    return icon;
-  }
-
-  function createEllipsis() {
-    const ellipsis = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    ellipsis.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    ellipsis.setAttribute("viewBox", "0 0 24 24");
-    ellipsis.setAttribute("fill", "none");
-    ellipsis.setAttribute("stroke", "currentColor");
-    ellipsis.setAttribute("stroke-width", "2");
-    ellipsis.setAttribute("stroke-linecap", "round");
-    ellipsis.setAttribute("stroke-linejoin", "round");
-    ellipsis.classList.add("size-4");
-
-    for (const cx of [5, 12, 19]) {
-      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      circle.setAttribute("cx", String(cx));
-      circle.setAttribute("cy", "12");
-      circle.setAttribute("r", "1");
-      ellipsis.append(circle);
-    }
-
-    return ellipsis;
-  }
-
   function initPostBrowser() {
     cleanupPostBrowser?.();
 
-    const root = document.querySelector<HTMLElement>("[data-post-browser]");
+    const root = document.querySelector("[data-post-browser]");
     if (!root) return;
 
-    const pageSize = Number(root.dataset.pageSize);
-    const pagination = root.querySelector<HTMLElement>("[data-post-pagination]");
-    const posts = Array.from(root.querySelectorAll<HTMLElement>("[data-post-item]")).map(
-      (element) => ({
-        element,
-        separator: element.querySelector<HTMLElement>("[data-post-separator]"),
-      }),
+    const pagination = root.querySelector("[data-post-pagination]");
+    const posts = root.querySelectorAll<HTMLElement>("[data-post-item]");
+    const totalPages = Math.max(1, Math.ceil(posts.length / BLOG_PAGE_SIZE));
+    const templates = new Map(
+      Array.from(
+        pagination?.querySelectorAll<HTMLElement>("[data-pagination-item]") ?? [],
+        (item) => [item.dataset.paginationItem, item] as const,
+      ),
     );
-    const pageCount = Math.max(1, Math.ceil(posts.length / pageSize));
-    let page = getPageFromUrl(pageCount);
 
-    const pageButtonClass =
-      "inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-accent-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+    function render(page: number) {
+      const start = (page - 1) * BLOG_PAGE_SIZE;
+      const end = start + BLOG_PAGE_SIZE;
+      posts.forEach((post, index) => {
+        post.hidden = index < start || index >= end;
+      });
 
-    function totalPages() {
-      return pageCount;
-    }
-
-    function updatePageInUrl(nextPage: number, method: "pushState" | "replaceState") {
-      const url = new URL(window.location.href);
-      url.pathname = getPagePath(nextPage);
-      url.searchParams.delete("page");
-      window.history[method]({}, "", url);
-    }
-
-    function renderPagination() {
       if (!pagination) return;
-      const total = totalPages();
-      pagination.hidden = total <= 1;
-      if (total <= 1) return;
+      pagination.replaceChildren(
+        ...getPaginationItems(page, totalPages).map((item) => {
+          const element = templates.get(item.kind)!.cloneNode(true) as HTMLElement;
+          if (item.kind === "ellipsis") return element;
 
-      const list = document.createElement("ul");
-      list.className = "flex flex-row items-center gap-1";
+          const link = element.querySelector("a")!;
+          link.href = getPagePath(item.page);
+          link.dataset.postPage = String(item.page);
 
-      function appendPageLink(
-        nextPage: number,
-        label: string,
-        options: { previous?: boolean; next?: boolean } = {},
-      ) {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = getPagePath(nextPage);
-        link.dataset.postPage = String(nextPage);
-        link.className = pageButtonClass;
-
-        if (options.previous || options.next) {
-          link.classList.add("h-9", "w-auto", "gap-1", "px-2.5");
-          link.setAttribute(
-            "aria-label",
-            options.previous ? "Go to previous page" : "Go to next page",
-          );
-          if (options.previous) link.classList.add("sm:pl-2.5");
-          if (options.next) link.classList.add("sm:pr-2.5");
-          if (nextPage === page) {
-            link.setAttribute("aria-disabled", "true");
-            link.classList.add("pointer-events-none", "opacity-50");
+          if (item.kind === "number") {
+            link.textContent = String(item.page);
+            if (item.current) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
           } else {
-            link.classList.add("cursor-pointer");
+            link.querySelector("span")!.textContent =
+              item.kind === "previous" ? "Previous" : "Next";
+            if (item.disabled) link.setAttribute("aria-disabled", "true");
+            else link.removeAttribute("aria-disabled");
           }
 
-          if (options.previous) {
-            link.append(createIcon("m15 18-6-6 6-6"));
-            const text = document.createElement("span");
-            text.className = "hidden sm:block";
-            text.textContent = label;
-            link.append(text);
-          } else {
-            const text = document.createElement("span");
-            text.className = "hidden sm:block";
-            text.textContent = label;
-            link.append(text, createIcon("m9 18 6-6-6-6"));
-          }
-        } else {
-          link.textContent = label;
-          if (nextPage === page) {
-            link.setAttribute("aria-current", "page");
-            link.classList.add("border", "bg-background", "shadow-xs");
-          } else {
-            link.classList.add("cursor-pointer");
-          }
-        }
-
-        item.append(link);
-        list.append(item);
-      }
-
-      appendPageLink(Math.max(1, page - 1), "Previous", { previous: true });
-      for (const pageNumber of getPageNumbers(page, total)) {
-        const item = document.createElement("li");
-        if (pageNumber === null) {
-          const ellipsis = document.createElement("span");
-          ellipsis.setAttribute("aria-hidden", "true");
-          ellipsis.className = "flex size-9 items-center justify-center";
-          ellipsis.append(createEllipsis());
-          const text = document.createElement("span");
-          text.className = "sr-only";
-          text.textContent = "More pages";
-          ellipsis.append(text);
-          item.append(ellipsis);
-        } else {
-          const link = document.createElement("a");
-          link.href = getPagePath(pageNumber);
-          link.dataset.postPage = String(pageNumber);
-          link.textContent = String(pageNumber);
-          link.className = pageButtonClass;
-          if (pageNumber === page) {
-            link.setAttribute("aria-current", "page");
-            link.classList.add("border", "bg-background", "shadow-xs");
-          } else {
-            link.classList.add("cursor-pointer");
-          }
-          item.append(link);
-        }
-        list.append(item);
-      }
-      appendPageLink(Math.min(total, page + 1), "Next", { next: true });
-      pagination.replaceChildren(list);
-    }
-
-    function render() {
-      page = Math.min(Math.max(1, page), pageCount);
-      const firstIndex = (page - 1) * pageSize;
-      const visiblePosts = new Set(posts.slice(firstIndex, firstIndex + pageSize));
-      let visibleIndex = 0;
-
-      for (const post of posts) {
-        const visible = visiblePosts.has(post);
-        post.element.hidden = !visible;
-        if (post.separator) post.separator.hidden = !visible || visibleIndex === 0;
-        if (visible) visibleIndex += 1;
-      }
-
-      renderPagination();
-    }
-
-    function setPage(nextPage: number, method: "pushState" | "replaceState") {
-      page = Math.min(Math.max(1, nextPage), totalPages());
-      updatePageInUrl(page, method);
-      render();
+          return element;
+        }),
+      );
     }
 
     function onPaginationClick(event: MouseEvent) {
@@ -367,18 +142,22 @@ const pageButtonClass =
       }
 
       event.preventDefault();
-      setPage(Number(link.dataset.postPage), "pushState");
+      const page = Number(link.dataset.postPage);
+      const url = new URL(window.location.href);
+      url.pathname = getPagePath(page);
+      url.searchParams.delete("page");
+      window.history.pushState({}, "", url);
+      render(page);
       window.scrollTo({ top: 0 });
     }
 
     function syncPageFromUrl() {
-      page = getPageFromUrl(totalPages());
-      render();
+      render(getPageFromUrl(totalPages));
     }
 
     pagination?.addEventListener("click", onPaginationClick);
     window.addEventListener("popstate", syncPageFromUrl);
-    render();
+    syncPageFromUrl();
 
     cleanupPostBrowser = () => {
       pagination?.removeEventListener("click", onPaginationClick);
