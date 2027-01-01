@@ -4,18 +4,8 @@ import type { CollectionEntry } from "astro:content";
 import type { BlogPost as BlogPostSummary } from "@/types/blog";
 import { Image, getImage } from "astro:assets";
 import Separator from "@/components/ui/Separator.astro";
-import TableOfContents from "@/components/mdx/TableOfContents.astro";
-import {
-  Calendar,
-  Timer,
-  Type,
-  Undo2,
-  ChevronLeft,
-  ChevronRight,
-  TriangleAlert,
-} from "@lucide/astro";
+import { Calendar, Timer, Type, ChevronLeft, ChevronRight, TriangleAlert } from "@lucide/astro";
 import Badge from "@/components/ui/Badge.astro";
-import { Button } from "@/components/ui/button";
 import RelativeTime from "@/components/RelativeTime.astro";
 import TegakiRenderer from "tegaki/astro";
 import bundle from "tegaki/fonts/caveat";
@@ -41,15 +31,11 @@ const {
   title,
   description,
   heroImage,
-  headings,
-  category,
-  tags,
   minutesRead,
   wordCount,
   pubDate,
   readMinutes,
   slug,
-  body,
   prevPost,
   nextPost,
   draft,
