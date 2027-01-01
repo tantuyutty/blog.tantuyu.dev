@@ -2,9 +2,9 @@
 import { Image } from "astro:assets";
 import { MoveUpRight } from "@lucide/astro";
 
-import { GitHubIcon } from "@/components/icons/brands";
 import type { Project } from "@/data/projects";
 import Badge from "../ui/Badge.astro";
+import MdiGithub from "@/components/MdiGithub.astro";
 
 interface Props {
   project: Project;
@@ -49,7 +49,7 @@ const { project } = Astro.props;
       aria-label={`在 GitHub 查看 ${project.name}（在新分頁開啟）`}
     >
       <span aria-hidden="true">
-        <GitHubIcon className="github-icon" />
+        <MdiGithub class="size-6 shrink-0" />
       </span>
       <span>查看 GitHub</span>
       <MoveUpRight class="external-icon" aria-hidden="true" />
@@ -142,11 +142,6 @@ const { project } = Astro.props;
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
-  }
-
-  .project-link :global(svg) {
-    width: 1rem;
-    height: 1rem;
   }
 
   .project-link .external-icon {

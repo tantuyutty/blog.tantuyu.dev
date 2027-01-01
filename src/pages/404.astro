@@ -3,74 +3,18 @@ import Layout from "@/layouts/Layout.astro";
 ---
 
 <Layout title="404">
-  <div class="flex min-h-[80dvh] flex-col items-center justify-center px-4 select-none">
-    <h1
-      id="error-code"
-      class="t-digit-group is-animating font-se cursor-pointer font-mono text-9xl"
-      role="button"
-      tabindex="0"
-      aria-label="404"
-    >
-      <span class="t-digit">4</span>
-      <span class="t-digit" style="animation-delay: var(--digit-stagger)">
-        0
-      </span>
-      <span class="t-digit" style="animation-delay: calc(var(--digit-stagger) * 2)">
-        4
-      </span>
-    </h1>
-    <p class="text-muted-foreground mt-4 text-lg">好像找不到頁面</p>
-    <a
-      href="/"
-      class="bg-primary text-primary-foreground mt-8 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
-    >
-      回到首頁
-    </a>
+  <div class="mx-auto flex w-full max-w-4xl items-center justify-center px-4 py-12">
+    <div class="flex flex-col items-center justify-center gap-4 font-serif">
+      <h1 id="error-code" class="text-9xl" aria-label="404">
+        404
+      </h1>
+      <p class="text-muted-foreground text-lg">您要尋找的頁面不存在。</p>
+      <a
+        href="/"
+        class="bg-primary text-primary-foreground items-center rounded-md px-3.5 py-2 text-sm"
+      >
+        回到首頁
+      </a>
+    </div>
   </div>
 </Layout>
-
-<script>
-  const group = document.getElementById("error-code") as HTMLElement;
-  let count = 404;
-
-  function increment() {
-    const oldStr = String(count);
-    count++;
-    const newStr = String(count);
-
-    group.classList.remove("is-animating");
-
-    let staggerIndex = 0;
-    group.innerHTML = newStr
-      .split("")
-      .map((ch, i) => {
-        const posFromRight = newStr.length - 1 - i;
-        const oldCh =
-          posFromRight < oldStr.length ? oldStr[oldStr.length - 1 - posFromRight] : null;
-        const changed = ch !== oldCh;
-
-        let style = "";
-        if (!changed) {
-          style = "animation:none";
-        } else if (staggerIndex > 0) {
-          style = `animation-delay:calc(var(--digit-stagger)*${staggerIndex})`;
-        }
-        if (changed) staggerIndex++;
-
-        return `<span class="t-digit"${style ? ` style="${style}"` : ""}>${ch}</span>`;
-      })
-      .join("");
-
-    group.setAttribute("aria-label", newStr);
-    void group.offsetWidth;
-    group.classList.add("is-animating");
-  }
-
-  group.addEventListener("click", increment);
-  group.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      increment();
-    }
-  });
-</script>

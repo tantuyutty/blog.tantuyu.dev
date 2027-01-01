@@ -5,6 +5,8 @@ import RelativeTime from "@/components/RelativeTime.astro";
 import { getJottings } from "@/lib/jotting";
 import Separator from "@/components/ui/Separator.astro";
 import { Dot } from "@lucide/astro";
+import AvatarImage from "@/assets/avatar.webp";
+import { Image } from "astro:assets";
 
 const jottings = await getJottings();
 const renderedJottings = await Promise.all(
@@ -35,24 +37,28 @@ const renderedJottings = await Promise.all(
                   閱讀這則隨筆
                 </a>
                 <div
-                  class="relative p-5"
+                  class="bg-background relative grid grid-cols-[max-content_1fr] gap-2 p-4 md:gap-3 md:p-5"
                   transition:name={transitionName}
                   transition:animate="initial"
                 >
-                  <header class="mb-5 flex flex-row items-center gap-1.5 text-sm">
-                    <span class="font-semibold">tantuyu</span>
-                    <span class="text-muted-foreground font-light">@tantuyu</span>
-                    <Dot class="size-2" />
-                    <time datetime={jotting.data.pubDate} class="text-muted-foreground font-light">
-                      <RelativeTime dateStr={jotting.data.pubDate} />
-                    </time>
-                  </header>
+                  <Image src={AvatarImage} alt="avatar" class="size-10 shrink-0 rounded-full" />
+                  <div class="flex flex-col gap-1">
+                    <div class="flex flex-row items-center gap-1.5 text-sm">
+                      <span class="shrink-0 font-semibold tracking-wider">tantuyu</span>
+                      <time
+                        datetime={jotting.data.pubDate}
+                        class="text-muted-foreground shrink-0 font-light"
+                      >
+                        <RelativeTime dateStr={jotting.data.pubDate} />
+                      </time>
+                    </div>
 
-                  <div
-                    class="prose jotting-prose gap-5 font-serif"
-                    transition:persist={persistName}
-                  >
-                    <Content />
+                    <div
+                      class="prose jotting-prose gap-3 font-serif"
+                      transition:persist={persistName}
+                    >
+                      <Content />
+                    </div>
                   </div>
                 </div>
               </article>

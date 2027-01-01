@@ -22,6 +22,9 @@ const { class: className, variant = "none", ...props } = Astro.props;
     font-weight: 500;
     line-height: 1rem;
     letter-spacing: 0.025em;
+    flex-shrink: 0;
+    width: fit-content;
+    height: fit-content;
   }
 
   [data-slot="badge"][data-variant="tag"] {

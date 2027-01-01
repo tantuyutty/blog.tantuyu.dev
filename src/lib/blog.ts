@@ -1,24 +1,6 @@
 import { getCollection } from "astro:content";
 import type { BlogPost } from "@/types/blog";
 
-function extractExcerpt(body: string, maxLength = 300): string {
-  return (
-    body
-      .replace(/^---[\s\S]*?---/, "")
-      .replace(/^>.*$/gm, "")
-      .replace(/```[\s\S]*?```/g, "")
-      // [alt](url) --> alt
-      .replace(/!?\[(.*?)\]\(.*?\)/g, "$1")
-      .replace(/#{1,6}\s+/g, "")
-      .replace(/[*_~`]/g, "")
-      .replace(/\n+/g, " ")
-      .replace(/<YouTubeEmbed id="(.*?)" \/>/g, "[YouTube 嵌入]")
-      .trim()
-      .slice(0, maxLength)
-      .trimEnd() + "…"
-  );
-}
-
 export async function getAdjacentPosts(currentId: string): Promise<{
   prevPost: BlogPost | null;
   nextPost: BlogPost | null;
@@ -72,6 +54,6 @@ export async function getPosts(): Promise<BlogPost[]> {
       tags: post.data.tags,
       category: post.data.category,
       draft: post.data.draft,
-      excerpt: post.data.description || extractExcerpt(post.body ?? ""),
+      excerpt: post.data.description,
     }));
 }

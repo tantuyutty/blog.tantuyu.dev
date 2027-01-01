@@ -3,8 +3,7 @@ import { Image } from "astro:assets";
 import AvatarImage from "@/assets/avatar.webp";
 import { SITE_TITLE } from "@/consts";
 import ModeToggle from "@/components/ModeToggle.astro";
-import GlobalSearch from "@/components/GlobalSearch.astro";
-import { BookOpenText, Menu, PenTool, User } from "@lucide/astro";
+import { BookOpenText, Menu, User } from "@lucide/astro";
 import { cn } from "@/lib/utils";
 import Drawer from "@/components/ui/Drawer.astro";
 
@@ -12,7 +11,6 @@ const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, "");
 
 const navItems = [
   { href: "/jotting", label: "隨筆", Icon: BookOpenText },
-  { href: "/blog", label: "文章", Icon: PenTool },
   { href: "/about", label: "關於", Icon: User },
 ];
 
@@ -27,15 +25,21 @@ const isBlogPost = /^blog\/.+/.test(pathname);
   <nav
     id="nav-container"
     class={cn(
-      "flex w-full md:max-w-7xl items-center rounded-none justify-between border-0 md:border-t p-3 shadow-lg transition-all duration-300 ease-in-out backdrop-blur-sm bg-linear-to-b from-card/75 via-card/60 to-card/75",
+      "flex w-full md:max-w-4xl items-center md:border border-b md:rounded-md justify-between p-3 shadow-lg backdrop-blur-xs bg-linear-to-b from-card/75 via-card/60 to-card/75",
       // computer light mode
-      "md:border-white/25 md:mx-4 md:mt-4 md:justify-between md:rounded-full md:p-4",
+      "md:mx-4 md:mt-4 md:justify-between md:p-4",
     )}
     transition:name="header"
   >
     <!-- Desktop Logo (Hidden on Mobile) -->
     <a href="/" class="flex shrink-0 items-center gap-3">
-      <Image inferSize src={AvatarImage} alt="Avatar" class="size-10 rounded-full object-cover" />
+      <Image
+        inferSize
+        src={AvatarImage}
+        alt="Avatar"
+        class="size-10 rounded-2xl object-cover"
+        style="corner-shape: squircle;"
+      />
       <h2 class="font-serif text-[1.25em] font-bold">{SITE_TITLE}</h2>
     </a>
 
@@ -63,9 +67,8 @@ const isBlogPost = /^blog\/.+/.test(pathname);
         );
       })}
     </div>
-    <div class="flex flex-row items-center justify-around gap-1">
-      <GlobalSearch />
-      <div class="flex flex-row items-center md:hidden">
+    <div class="flex flex-row items-center justify-around gap-1 md:hidden">
+      <div class="flex flex-row items-center">
         <ModeToggle />
         <Drawer id="settings" title="目錄" description="網站目錄">
           <span slot="trigger" class="hover:text-foreground/80 p-2 transition-all">
@@ -85,14 +88,14 @@ const isBlogPost = /^blog\/.+/.test(pathname);
                       data-active={isActive ? "true" : undefined}
                       class:list={[
                         "flex flex-row items-center justify-start gap-2 rounded-lg whitespace-nowrap no-underline transition-all",
-                        "mx-2 h-fit p-2",
+                        "mx-2 h-fit p-2 py-4",
                         isActive
                           ? "text-foreground dark:text-foreground bg-accent/10 dark:bg-accent/20"
                           : "text-foreground/60 md:text-foreground/80 hover:text-foreground",
                       ]}
                     >
                       <Icon class="size-5" />
-                      <span class="text-sm">{label}</span>
+                      <span>{label}</span>
                     </a>
                   </li>
                 );

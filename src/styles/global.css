@@ -18,12 +18,16 @@
   animation: heading-highlight 1.8s ease-out forwards;
 }
 
+@utility squircle {
+  corner-shape: squircle;
+}
+
 @utility animate-marquee {
   animation: marquee 10s linear infinite;
 }
 
 @utility page-container {
-  @apply mx-auto w-full max-w-6xl px-4 py-12 md:px-8;
+  @apply mx-auto flex w-full max-w-4xl flex-col px-4 py-10;
 }
 
 @utility page-header {
@@ -57,7 +61,7 @@
   --secondary-foreground: oklch(0.3012 0 0);
   --muted: oklch(0.834 0.0232 87.163);
   --muted-foreground: oklch(0.4688 0.0136 84.5932);
-  --accent: oklch(0.9017 0.0175 99.62);
+  --accent: oklch(0.861 0.0121 99.62);
   --accent-foreground: oklch(0.3012 0 0);
   --destructive: oklch(0.5771 0.2152 27.325);
   --destructive-foreground: oklch(1 0 0);
@@ -162,7 +166,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50 duration-150;
+    @apply border-border outline-ring/50;
   }
 
   html {
@@ -195,7 +199,7 @@
   }
 
   .dark body {
-    --background-noise-opacity: 0.15;
+    --background-noise-opacity: 0.4;
   }
 
   button:not(:disabled),
@@ -251,7 +255,7 @@
   }
 
   .prose :not(pre) > code {
-    @apply rounded-lg border px-1 py-px font-mono text-[#745525] dark:text-[#d0ae7d];
+    @apply bg-card/50 rounded-lg border px-1 font-mono text-[#745525] dark:text-[#d0ae7d];
   }
 
   .prose ul,

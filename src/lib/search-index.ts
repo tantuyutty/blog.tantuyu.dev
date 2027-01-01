@@ -1,26 +1,8 @@
 import { getCollection } from "astro:content";
 import { searchPages } from "@/data/search-pages";
 import { socialLinks } from "@/data/social-links";
+import { makeExcerpt, markdownToPlainText } from "@/lib/markdown";
 import type { SearchDocument } from "@/types/search";
-
-function markdownToPlainText(markdown: string): string {
-  return markdown
-    .replace(/^---[\s\S]*?---/, " ")
-    .replace(/^\s*(?:import|export)\s.+$/gm, " ")
-    .replace(/```[^\n]*\n?/g, " ")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/[#>*_~`|]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function makeExcerpt(value: string, maxLength = 160): string | undefined {
-  if (!value) return undefined;
-  if (value.length <= maxLength) return value;
-  return `${value.slice(0, maxLength).trimEnd()}…`;
-}
 
 export async function getSearchDocuments(): Promise<SearchDocument[]> {
   const [posts, jottings] = await Promise.all([getCollection("blog"), getCollection("jotting")]);

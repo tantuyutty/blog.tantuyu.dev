@@ -1,0 +1,292 @@
+---
+import { cn } from "@/lib/utils";
+
+interface Props {
+  id: string;
+  disabled?: boolean;
+  contentClass?: string;
+}
+
+const { id, disabled = false, contentClass } = Astro.props;
+---
+
+{disabled ? (
+  <slot />
+) : (
+  <astro-tooltip>
+    <slot />
+    <div
+      id={id}
+      role="tooltip"
+      popover="manual"
+      data-slot="tooltip-content"
+      class={cn(
+        "bg-popover text-popover-foreground rounded-md border px-3 py-1.5 text-xs shadow-md",
+        contentClass,
+      )}
+    >
+      <slot name="content" />
+    </div>
+  </astro-tooltip>
+)}
+
+<script>
+  class AstroTooltip extends HTMLElement {
+    private static closeActive?: () => boolean | void;
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      const trigger = this.firstElementChild;
+      const content = this.querySelector<HTMLElement>('[data-slot="tooltip-content"]');
+      if (!(trigger instanceof HTMLElement) || !content || !content.showPopover) return;
+
+      const listeners = new AbortController();
+      let openListeners: AbortController | undefined;
+      let openTimer: number | undefined;
+      let closeTimer: number | undefined;
+      let exitAnimation: Animation | undefined;
+      let navigating = false;
+      let frame = 0;
+      let pointerX: number | undefined;
+      let pointerY = 0;
+
+      const finishClose = () => {
+        exitAnimation = undefined;
+        if (content.matches(":popover-open")) content.hidePopover();
+        content.removeAttribute("data-closing");
+      };
+
+      const close = (immediate = false) => {
+        if (navigating && !immediate) return false;
+        navigating = false;
+        window.clearTimeout(openTimer);
+        window.clearTimeout(closeTimer);
+        cancelAnimationFrame(frame);
+        frame = 0;
+        openListeners?.abort();
+        openListeners = undefined;
+        if (AstroTooltip.closeActive === close) AstroTooltip.closeActive = undefined;
+
+        if (immediate) {
+          finishClose();
+          return;
+        }
+        if (exitAnimation || !content.matches(":popover-open")) return;
+
+        content.setAttribute("data-closing", "");
+        const fade = content
+          .getAnimations()
+          .find(
+            (animation) =>
+              animation instanceof CSSTransition && animation.transitionProperty === "opacity",
+          );
+        if (!fade) {
+          finishClose();
+          return;
+        }
+
+        exitAnimation = fade;
+        const complete = () => {
+          if (exitAnimation === fade) finishClose();
+        };
+        void fade.finished.then(complete, complete);
+      };
+
+      const position = () => {
+        frame = 0;
+        const gutter = 8;
+        const { clientWidth, clientHeight } = document.documentElement;
+        const anchor = trigger.getBoundingClientRect();
+        if (anchor.bottom <= 0 || anchor.top >= clientHeight) {
+          close();
+          return;
+        }
+
+        const { width, height } = content.getBoundingClientRect();
+        const maxLeft = clientWidth - width - gutter;
+        const maxTop = clientHeight - height - gutter;
+        let left: number;
+        let top: number;
+
+        if (pointerX === undefined) {
+          const above = anchor.top - height - gutter;
+          const below = anchor.bottom + gutter;
+          left = anchor.left;
+          top =
+            above >= gutter || (below > maxTop && anchor.top > clientHeight - anchor.bottom)
+              ? above
+              : below;
+        } else {
+          const offset = 12;
+          const right = pointerX + offset;
+          const below = pointerY + offset;
+          left = right <= maxLeft ? right : pointerX - width - offset;
+          top =
+            below <= maxTop || pointerY <= clientHeight / 2 ? below : pointerY - height - offset;
+        }
+
+        content.style.left = `${Math.max(gutter, Math.min(left, maxLeft))}px`;
+        content.style.top = `${Math.max(gutter, Math.min(top, maxTop))}px`;
+      };
+
+      const schedulePosition = () => {
+        if (!navigating && !frame) frame = requestAnimationFrame(position);
+      };
+
+      const open = () => {
+        window.clearTimeout(openTimer);
+        window.clearTimeout(closeTimer);
+        if (openListeners) {
+          schedulePosition();
+          return;
+        }
+
+        if (AstroTooltip.closeActive?.() === false) return;
+        exitAnimation = undefined;
+        content.removeAttribute("data-closing");
+        if (!content.matches(":popover-open")) content.showPopover();
+        AstroTooltip.closeActive = close;
+        openListeners = new AbortController();
+        const { signal } = openListeners;
+        position();
+
+        window.addEventListener("resize", schedulePosition, { signal });
+        window.addEventListener("scroll", schedulePosition, {
+          capture: true,
+          passive: true,
+          signal,
+        });
+        document.addEventListener(
+          "keydown",
+          (event) => {
+            if (event.key !== "Escape") return;
+            navigating = false;
+            close();
+          },
+          { signal },
+        );
+        document.addEventListener(
+          "astro:before-preparation",
+          (event) => {
+            if (event.sourceElement !== trigger || event.defaultPrevented || event.signal.aborted)
+              return;
+
+            // Keep the preview visible for the outgoing view-transition snapshot.
+            navigating = true;
+            window.clearTimeout(closeTimer);
+            cancelAnimationFrame(frame);
+            frame = 0;
+            event.signal.addEventListener(
+              "abort",
+              () => {
+                navigating = false;
+                scheduleClose();
+              },
+              { once: true, signal },
+            );
+          },
+          { signal },
+        );
+      };
+
+      const scheduleClose = () => {
+        window.clearTimeout(openTimer);
+        window.clearTimeout(closeTimer);
+        if (!openListeners || navigating) return;
+        closeTimer = window.setTimeout(() => {
+          if (!trigger.matches(":hover, :focus-visible") && !content.matches(":hover")) close();
+        }, 120);
+      };
+
+      const { signal } = listeners;
+      trigger.addEventListener(
+        "pointerenter",
+        (event) => {
+          if (event.pointerType === "touch") return;
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          if (openListeners || exitAnimation) open();
+          else openTimer = window.setTimeout(open, 150);
+        },
+        { signal },
+      );
+      trigger.addEventListener(
+        "pointermove",
+        (event) => {
+          if (event.pointerType === "touch") return;
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          if (openListeners) schedulePosition();
+        },
+        { signal },
+      );
+      trigger.addEventListener("pointerleave", scheduleClose, { signal });
+      trigger.addEventListener(
+        "focus",
+        () => {
+          if (!trigger.matches(":focus-visible")) return;
+          pointerX = undefined;
+          open();
+        },
+        { signal },
+      );
+      trigger.addEventListener("blur", scheduleClose, { signal });
+      content.addEventListener("pointerenter", () => window.clearTimeout(closeTimer), { signal });
+      content.addEventListener("pointerleave", scheduleClose, { signal });
+
+      this.cleanup = () => {
+        listeners.abort();
+        close(true);
+      };
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+
+  customElements.define("astro-tooltip", AstroTooltip);
+</script>
+
+<style>
+  astro-tooltip {
+    display: contents;
+  }
+
+  [data-slot="tooltip-content"] {
+    position: fixed;
+    inset: auto;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 0;
+  }
+
+  [data-slot="tooltip-content"][data-closing] {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="tooltip-content"] {
+      transition:
+        opacity 140ms ease-out,
+        filter 140ms ease-out;
+    }
+
+    [data-slot="tooltip-content"][data-closing] {
+      opacity: 0;
+      filter: blur(10px);
+      transition-duration: 120ms;
+      transition-timing-function: ease-in;
+    }
+
+    @starting-style {
+      [data-slot="tooltip-content"]:popover-open {
+        opacity: 0;
+        filter: blur(10px);
+      }
+    }
+  }
+</style>

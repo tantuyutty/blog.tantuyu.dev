@@ -1,0 +1,204 @@
+<pull-cord-lamp></pull-cord-lamp>
+
+<script>
+  import * as THREE from "three";
+  import { getTheme, toggleTheme } from "@/lib/theme";
+
+  const WIDTH = 80;
+  const HEIGHT = 180;
+  const REST_LENGTH = 110;
+  const MIN_LENGTH = REST_LENGTH - 80;
+  const MAX_LENGTH = REST_LENGTH + 55;
+  const MAX_OFFSET_X = 25;
+  const TRIGGER_DELTA = 30;
+  const RECOIL_DURATION = 1.25; // seconds
+
+  // Displacement of an underdamped spring released from rest.
+  function spring(elapsed: number, damping: number, frequency: number) {
+    const phase = frequency * elapsed;
+    return (
+      Math.exp(-damping * elapsed) * (Math.cos(phase) + (damping / frequency) * Math.sin(phase))
+    );
+  }
+
+  function mountLamp(mount: HTMLElement) {
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(
+      -WIDTH / 2,
+      WIDTH / 2,
+      HEIGHT / 2,
+      -HEIGHT / 2,
+      -100,
+      100,
+    );
+    camera.position.z = 10;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(WIDTH, HEIGHT);
+    renderer.setClearColor(0x000000, 0);
+
+    const canvas = renderer.domElement;
+    canvas.style.cursor = "default";
+    canvas.style.touchAction = "none";
+    mount.appendChild(canvas);
+
+    const anchor = new THREE.Vector3(0, HEIGHT / 2, 0);
+    const cordMaterial = new THREE.LineBasicMaterial({ color: 0x9ca3af, linewidth: 2 });
+    const cordGeometry = new THREE.BufferGeometry().setFromPoints([
+      anchor,
+      new THREE.Vector3(0, anchor.y - REST_LENGTH, 0),
+    ]);
+    const positions = cordGeometry.getAttribute("position");
+    scene.add(new THREE.Line(cordGeometry, cordMaterial));
+
+    const beadGeometry = new THREE.SphereGeometry(6, 24, 24);
+    const beadMaterial = new THREE.MeshBasicMaterial();
+    const bead = new THREE.Mesh(beadGeometry, beadMaterial);
+    bead.position.set(0, anchor.y - REST_LENGTH, 0);
+    scene.add(bead);
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let length = REST_LENGTH;
+    let offsetX = 0;
+    let activePointer: number | null = null;
+    let grabX = 0;
+    let grabY = 0;
+    let recoil: { startedAt: number; extension: number; offsetX: number } | undefined;
+    let frame: number | null = null;
+
+    function queueRender() {
+      frame ??= requestAnimationFrame(tick);
+    }
+
+    function tick(now: number) {
+      frame = null;
+      if (recoil) {
+        const elapsed = Math.max(0, now - recoil.startedAt) / 1000;
+        if (elapsed >= RECOIL_DURATION || reducedMotion.matches) {
+          recoil = undefined;
+          length = REST_LENGTH;
+          offsetX = 0;
+        } else {
+          length = REST_LENGTH + recoil.extension * spring(elapsed, 6, 17);
+          // The slower lateral spring gives the bead a pendulum-like sway.
+          offsetX = recoil.offsetX * spring(elapsed, 4.5, 11);
+          queueRender();
+        }
+      }
+
+      const tipY = anchor.y - length;
+      positions.setXYZ(1, offsetX, tipY, 0);
+      positions.needsUpdate = true;
+      bead.position.set(offsetX, tipY, 0);
+      renderer.render(scene, camera);
+    }
+
+    function hitBead(event: PointerEvent) {
+      const rect = canvas.getBoundingClientRect();
+      const beadScreenX = rect.left + rect.width / 2 + (offsetX / WIDTH) * rect.width;
+      const beadScreenY = rect.top + (length / HEIGHT) * rect.height;
+      const dx = event.clientX - beadScreenX;
+      const dy = event.clientY - beadScreenY;
+      return dx * dx + dy * dy < 16 * 16;
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      if (event.button !== 0 || activePointer !== null || !hitBead(event)) return;
+      activePointer = event.pointerId;
+      recoil = undefined;
+      grabX = event.clientX - offsetX;
+      grabY = event.clientY - length;
+      canvas.setPointerCapture(event.pointerId);
+      canvas.style.cursor = "grabbing";
+    }
+
+    function moveBead(event: PointerEvent) {
+      length = Math.max(MIN_LENGTH, Math.min(MAX_LENGTH, event.clientY - grabY));
+      offsetX = Math.max(-MAX_OFFSET_X, Math.min(MAX_OFFSET_X, event.clientX - grabX));
+    }
+
+    function onPointerMove(event: PointerEvent) {
+      if (activePointer === null) {
+        canvas.style.cursor = hitBead(event) ? "grab" : "default";
+      } else if (event.pointerId === activePointer) {
+        moveBead(event);
+        queueRender();
+      }
+    }
+
+    function endDrag(event: PointerEvent) {
+      if (event.pointerId !== activePointer) return;
+      const released = event.type === "pointerup";
+      if (released) moveBead(event);
+      activePointer = null;
+      canvas.style.cursor = released && hitBead(event) ? "grab" : "default";
+
+      const extension = length - REST_LENGTH;
+      if (extension !== 0 || offsetX !== 0) {
+        recoil = { startedAt: performance.now(), extension, offsetX };
+        queueRender();
+      }
+      if (released && extension >= TRIGGER_DELTA) toggleTheme();
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    canvas.addEventListener("pointerdown", onPointerDown, { signal });
+    canvas.addEventListener("pointermove", onPointerMove, { signal });
+    canvas.addEventListener("pointerup", endDrag, { signal });
+    canvas.addEventListener("pointercancel", endDrag, { signal });
+    canvas.addEventListener("lostpointercapture", endDrag, { signal });
+
+    function syncBeadColor() {
+      beadMaterial.color.setHex(getTheme() === "dark" ? 0x6b7280 : 0xf59e0b);
+      queueRender();
+    }
+    syncBeadColor();
+    document.addEventListener("themechange", syncBeadColor, { signal });
+
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      controller.abort();
+      cordGeometry.dispose();
+      cordMaterial.dispose();
+      beadGeometry.dispose();
+      beadMaterial.dispose();
+      renderer.dispose();
+      canvas.remove();
+    };
+  }
+
+  class PullCordLamp extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      this.cleanup ??= mountLamp(this);
+    }
+
+    disconnectedCallback() {
+      // Astro can detach and reinsert a persisted element during the same swap.
+      queueMicrotask(() => {
+        if (this.isConnected) return;
+        this.cleanup?.();
+        this.cleanup = undefined;
+      });
+    }
+  }
+
+  if (!customElements.get("pull-cord-lamp")) {
+    customElements.define("pull-cord-lamp", PullCordLamp);
+  }
+</script>
+
+<style>
+  pull-cord-lamp {
+    position: fixed;
+    top: 0;
+    right: 16px;
+    width: 80px;
+    height: 180px;
+    z-index: 0;
+    pointer-events: auto;
+  }
+</style>

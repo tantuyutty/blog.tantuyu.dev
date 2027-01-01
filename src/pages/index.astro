@@ -1,14 +1,11 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import ZhuyinTyping from "@/components/ZhuyinTyping.astro";
-import { ArrowRight } from "@lucide/astro";
-import PostList from "@/components/blog/PostList.astro";
+import PostList from "@/components/PostList.astro";
 import { SITE_DESCRIPTION } from "@/consts";
 import { getPosts } from "@/lib/blog";
-import Separator from "@/components/ui/Separator.astro";
 
 const posts = await getPosts();
-const latestPosts = posts.slice(0, 5);
 
 const site_description = [
   SITE_DESCRIPTION,
@@ -123,17 +120,9 @@ const site_description = [
       // Re-update after view transitions
       document.addEventListener("astro:page-load", updateGreeting);
     </script>
-    <section id="latest-posts" class="flex flex-col gap-1">
-      <div class="flex items-center justify-between">
-        <h3 class="font-serif text-2xl font-bold">最新文章</h3>
-        <a
-          href="/blog"
-          class="text-muted-foreground flex items-center gap-2 font-serif transition-all hover:translate-x-1"
-        >
-          瞧<ArrowRight class="size-5" />
-        </a>
-      </div>
-      <PostList posts={latestPosts} />
+    <section id="latest-posts" class="scroll-mt-24">
+      <h2 class="mb-3 font-serif text-2xl font-bold">文章</h2>
+      <PostList posts={posts} />
     </section>
   </main>
 </Layout>

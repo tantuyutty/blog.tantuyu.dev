@@ -8,10 +8,9 @@ import { remarkReadingTime } from "./src/lib/remark-reading-time.mjs";
 import rehypePrismPlus from "rehype-prism-plus";
 import { satteri } from "@astrojs/markdown-satteri";
 import { unified } from "@astrojs/markdown-remark";
+import tegaki from "tegaki/astro/integration";
 
 import tailwindcss from "@tailwindcss/vite";
-
-import react from "@astrojs/react";
 
 import partytown from "@astrojs/partytown";
 
@@ -66,8 +65,8 @@ export default defineConfig({
         page !== "https://v2.ttymayor.com/diff/" &&
         page !== "https://v2.ttymayor.com/blog/2026/04/am-i-the-problem/",
     }),
-    react(),
     partytown(),
+    tegaki(),
   ],
 
   vite: {

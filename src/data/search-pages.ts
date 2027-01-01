@@ -8,16 +8,7 @@ export const searchPages: SearchDocument[] = [
     href: "/",
     icon: "house",
     description: "休息一下，看看最新文章。",
-    searchText: "首頁 home 休息一下 最新文章",
-  },
-  {
-    id: "page-blog",
-    kind: "page",
-    title: "文章",
-    href: "/blog",
-    icon: "pen-tool",
-    description: "技術、生活與學習歷程的文章。",
-    searchText: "文章 部落格 blog 技術文章",
+    searchText: "首頁 home 休息一下 最新文章 部落格 blog 技術文章",
   },
   {
     id: "page-jotting",
